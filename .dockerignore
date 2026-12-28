@@ -1,0 +1,14 @@
+node_modules
+dist
+data
+config
+downloads
+references
+docs
+examples
+Claude outputs
+*.zip
+truenas-app.yaml
+.env
+.git
+.github

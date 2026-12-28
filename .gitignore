@@ -1,0 +1,14 @@
+node_modules/
+dist/
+
+# Personal data. Never commit these.
+.env
+data/
+config/
+downloads/
+truenas-app.yaml
+references/
+Claude outputs/
+*.zip
+*.db
+*.db-*

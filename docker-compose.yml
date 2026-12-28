@@ -1,0 +1,42 @@
+services:
+  yyzdrasil:
+    image: ghcr.io/yyzerdd/yyzdrasil:latest
+    container_name: yyzdrasil
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    depends_on: [slskd]
+    ports:
+      - "5056:5056"
+    environment:
+      SLSKD_URL: http://slskd:5030
+      SLSKD_API_KEY: ${SLSKD_API_KEY:?Set SLSKD_API_KEY in .env}
+      SLSKD_DOWNLOADS_PATH: /downloads
+      MUSIC_PATH: /music
+      # JELLYFIN_URL: http://jellyfin:8096 # optional, both can also be set on the page
+      # JELLYFIN_API_KEY: 
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      - ./config/yyzdrasil:/data
+      - ./downloads:/downloads
+      - ${MUSIC_PATH:?Set MUSIC_PATH in .env}:/music
+
+  slskd:
+    image: slskd/slskd:latest
+    container_name: slskd
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5030:5030" # slskd's own page, only from this machine
+      - "50300:50300" # open this port on your router for more and faster sources
+    environment:
+      SLSKD_SLSK_USERNAME: ${SOULSEEK_USERNAME:?Set SOULSEEK_USERNAME in .env}
+      SLSKD_SLSK_PASSWORD: ${SOULSEEK_PASSWORD:?Set SOULSEEK_PASSWORD in .env}
+      SLSKD_API_KEY: "role=readwrite;cidr=0.0.0.0/0,::/0;${SLSKD_API_KEY}"
+      SLSKD_PASSWORD: ${SLSKD_WEB_PASSWORD:?Set SLSKD_WEB_PASSWORD in .env}
+      SLSKD_DOWNLOADS_DIR: /downloads
+      # Uncomment this line and the /music line below to share your library with other Soulseek users.
+      # SLSKD_SHARED_DIR: /music
+    volumes:
+      - ./config/slskd:/app
+      - ./downloads:/downloads
+      # - ${MUSIC_PATH}:/music:ro

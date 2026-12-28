@@ -1,0 +1,45 @@
+# yyzdrasil on TrueNAS: Apps > Discover Apps > three dots > Install via YAML.
+#
+# 1. Replace /mnt/tank/... with your own paths, and create those folders first.
+# 2. Replace the values in CAPITALS. TrueNAS has no .env file, so they are written out here.
+#    In passwords, type $ as $$, or Compose will treat it as a variable.
+# 3. User 568 is TrueNAS's "apps" user. It needs Modify access to every folder below.
+services:
+  yyzdrasil:
+    image: ghcr.io/yyzerdd/yyzdrasil:latest
+    container_name: yyzdrasil
+    user: "568:568"
+    restart: unless-stopped
+    depends_on: [slskd]
+    ports:
+      - "5056:5056"
+    environment:
+      SLSKD_URL: http://slskd:5030
+      SLSKD_API_KEY: "RANDOM_KEY_OF_16_OR_MORE"
+      SLSKD_DOWNLOADS_PATH: /downloads
+      MUSIC_PATH: /music
+      TRUST_PROXY: "false"
+    volumes:
+      - /mnt/tank/apps/yyzdrasil:/data
+      - /mnt/tank/apps/soulseek-downloads:/downloads
+      - /mnt/tank/media/music:/music
+
+  slskd:
+    image: slskd/slskd:latest
+    container_name: slskd
+    user: "568:568"
+    restart: unless-stopped
+    ports:
+      - "5030:5030"
+      - "50300:50300"
+    environment:
+      SLSKD_SLSK_USERNAME: "SOULSEEK_USERNAME"
+      SLSKD_SLSK_PASSWORD: "SOULSEEK_PASSWORD"
+      SLSKD_API_KEY: "role=readwrite;cidr=0.0.0.0/0,::/0;RANDOM_KEY_OF_16_OR_MORE"
+      SLSKD_PASSWORD: "SLSKD_WEB_PASSWORD"
+      SLSKD_DOWNLOADS_DIR: /downloads
+      # SLSKD_SHARED_DIR: /music
+    volumes:
+      - /mnt/tank/apps/slskd:/app
+      - /mnt/tank/apps/soulseek-downloads:/downloads
+      # - /mnt/tank/media/music:/music:ro
